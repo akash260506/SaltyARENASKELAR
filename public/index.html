@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SKeLaR Arena</title>
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Chakra+Petch:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/extras.css">
+</head>
+<body>
+<canvas id="space" aria-hidden="true"></canvas>
+<header>
+  <a class="logo" href="#arena">SKeLaR<span>ARENA</span></a>
+  <nav>
+    <a href="#arena">Arena</a><a href="#games">Games</a><a href="#ranks">Ranks</a><a href="#profile">Profile</a><a href="#admin" id="adminLink" hidden>Admin</a>
+  </nav>
+  <div class="account">
+    <div id="wallet" hidden><i class="coin"></i><b id="coins">0</b><small id="who"></small></div>
+    <button id="themeBtn" class="btn ghost" title="Change colours">Theme</button><button id="soundBtn" class="btn ghost">Sound on</button><button id="loginBtn" class="btn gold">Log in / Join</button>
+    <button id="logoutBtn" class="btn ghost" hidden>Log out</button>
+  </div>
+</header>
+
+<div class="notice">NO REAL GAMBLING. Coins are free play points: they cannot be bought, sold, cashed out or traded.</div>
+<div id="announce" class="announce" hidden></div>
+
+<main>
+<section data-page="arena">
+  <div id="bonus" class="bonus" hidden>
+    <div><b id="bonusTitle"></b><span id="bonusText"></span></div>
+    <button class="btn gold" id="bonusBtn"></button>
+  </div>
+  <div class="arena">
+    <div class="stage">
+      <div class="screen"><iframe id="stream" title="SaltyBet live stream on Twitch" allowfullscreen></iframe></div>
+      <p class="muted">Stream by <a href="https://www.twitch.tv/saltybet" target="_blank" rel="noopener">SaltyBet on Twitch</a>. The video runs a few seconds behind the betting status.</p>
+    </div>
+    <aside class="panel">
+      <div class="status"><span id="phase" class="pill">WAITING</span><span id="feed" class="muted"></span></div>
+      <div class="versus">
+        <div class="fighter red"><small>RED</small><b id="redName">?</b><em id="redTotal"></em></div>
+        <div class="vs">VS</div>
+        <div class="fighter blue"><small>BLUE</small><b id="blueName">?</b><em id="blueTotal"></em></div>
+      </div>
+      <label>Your bet<input id="betAmount" type="number" min="1" step="1" value="10"></label>
+      <div class="chips"><button data-chip="10">10</button><button data-chip="50">50</button><button data-chip="half">Half</button><button data-chip="all">All in</button></div>
+      <div class="sides"><button class="btn red" data-side="red">Bet Red</button><button class="btn blue" data-side="blue">Bet Blue</button></div>
+      <p id="betNote" class="note"></p>
+      <h3>Arena chat</h3>
+      <ul id="chat" class="list chat"></ul>
+      <form id="chatForm" class="row"><input id="chatText" maxlength="160" placeholder="Say something" aria-label="Chat message"><button class="btn blue">Send</button></form>
+      <h3>Recent fights</h3>
+      <ul id="history" class="list"></ul>
+    </aside>
+  </div>
+</section>
+
+<section data-page="games" hidden>
+  <h1>Arcade</h1>
+  <div class="tabs" id="tabs">
+    <button data-game="plinko" class="on">Plinko</button><button data-game="mines">Mines</button><button data-game="flip">Coin Flip</button><button data-game="dice">Dice</button><button data-game="wheel">Wheel</button>
+    <button data-game="snake">Snake</button><button data-game="g2048">2048</button><button data-game="memory">Memory</button>
+  </div>
+
+  <div class="game" id="plinko">
+    <canvas id="plinkoCanvas" width="520" height="500"></canvas>
+    <div class="controls">
+      <label>Bet<input id="plinkoBet" type="number" min="1" value="5"></label>
+      <button class="btn gold" id="drop">Drop ball</button>
+      <p class="note" id="plinkoNote">Where the ball lands sets your multiplier.</p>
+    </div>
+  </div>
+
+  <div class="game" id="mines" hidden>
+    <div class="grid5" id="mineGrid"></div>
+    <div class="controls">
+      <label>Bet<input id="minesBet" type="number" min="1" value="5"></label>
+      <label>Mines<input id="minesCount" type="number" min="1" max="20" value="3"></label>
+      <button class="btn gold" id="minesStart">Start round</button>
+      <button class="btn ghost" id="minesCash">Cash out</button>
+      <p class="note" id="minesNote">Open gems, avoid mines, cash out when you like.</p>
+    </div>
+  </div>
+
+  <div class="game" id="flip" hidden>
+    <div class="coinbox"><div class="bigcoin" id="bigcoin">?</div></div>
+    <div class="controls">
+      <label>Bet<input id="flipBet" type="number" min="1" value="5"></label>
+      <button class="btn red" data-flip="heads">Heads</button><button class="btn blue" data-flip="tails">Tails</button>
+      <p class="note" id="flipNote">Win pays 1.96x.</p>
+    </div>
+  </div>
+
+  <div class="game" id="dice" hidden>
+    <div class="coinbox"><div class="cube" id="cube"><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+    <div class="controls">
+      <label>Bet<input id="diceBet" type="number" min="1" value="5"></label>
+      <label>Win if roll is under <b id="diceT">50</b><input id="diceTarget" type="range" min="5" max="95" value="50"></label>
+      <button class="btn gold" id="roll">Roll</button><p class="note" id="diceNote">Pays 1.94x</p>
+    </div>
+  </div>
+
+  <div class="game" id="wheel" hidden>
+    <div class="coinbox"><div class="wheelwrap"><span class="pointer">&#9660;</span><div id="disc"></div></div></div>
+    <div class="controls">
+      <label>Bet<input id="wheelBet" type="number" min="1" value="5"></label>
+      <button class="btn gold" id="spinWheel">Spin the wheel</button><p class="note" id="wheelNote">Up to 3x.</p>
+    </div>
+  </div>
+
+  <div class="game" id="snake" hidden>
+    <canvas id="snakeCanvas" width="400" height="400"></canvas>
+    <div class="controls"><button class="btn gold" id="snakeStart">Play</button><p class="note" id="snakeNote"></p><p class="muted">Arrow keys, WASD or swipe. No coins, just glory.</p></div>
+  </div>
+
+  <div class="game" id="g2048" hidden>
+    <div class="grid4" id="tiles"></div>
+    <div class="controls"><button class="btn gold" id="newTiles">New game</button><p class="note" id="tilesNote"></p><p class="muted">Arrow keys, WASD or swipe to merge tiles.</p></div>
+  </div>
+
+  <div class="game" id="memory" hidden>
+    <div class="grid4" id="cards"></div>
+    <div class="controls"><button class="btn gold" id="newCards">Shuffle</button><p class="note" id="cardsNote"></p><p class="muted">Find all 8 pairs in as few moves as you can.</p></div>
+  </div>
+</section>
+
+<section data-page="ranks" hidden>
+  <h1>Top players</h1>
+  <table><thead><tr><th>#</th><th>Player</th><th>Coins</th><th>Fights won</th></tr></thead><tbody id="ranks"></tbody></table>
+</section>
+
+<section data-page="profile" hidden>
+  <h1>Profile</h1>
+  <div class="stats" id="stats"></div>
+  <div class="card"><h3>Daily bonus</h3><button class="btn gold" id="daily">Claim 50 coins</button></div>
+  <div class="card"><h3>Badges</h3><div class="row" id="badges"></div></div>
+  <form class="card" id="pwForm"><h3>Change password</h3><div class="row"><input id="pwOld" type="password" placeholder="Current password" required><input id="pwNew" type="password" placeholder="New password" minlength="6" required><button class="btn blue">Save</button></div></form>
+</section>
+
+<section data-page="admin" hidden>
+  <h1>Admin</h1>
+  <div class="card">
+    <h3>Match control</h3>
+    <p class="muted">Auto mode follows SaltyBet's chat bot. Manual mode lets you run fights yourself. Switching refunds open bets.</p>
+    <p id="modeText" class="note"></p>
+    <div class="row"><button class="btn ghost" data-match="mode">Switch auto / manual</button><button class="btn ghost" data-match="lock">Lock bets</button>
+      <button class="btn red" data-match="red">Red wins</button><button class="btn blue" data-match="blue">Blue wins</button><button class="btn ghost" data-match="cancel">Cancel and refund</button><button class="btn gold" data-match="rain">Give everyone 25</button><button class="btn ghost" data-match="clearchat">Clear chat</button></div>
+    <div class="row"><input id="mRed" placeholder="Red fighter"><input id="mBlue" placeholder="Blue fighter"><button class="btn gold" data-match="open">Open manual match</button></div>
+    <div class="row"><input id="mText" placeholder="Announcement (blank to clear)" maxlength="200"><button class="btn gold" data-match="announce">Post</button></div>
+  </div>
+  <div class="card">
+    <h3>Add an admin</h3>
+    <div class="row"><input id="newAdmin" placeholder="Username"><input id="newAdminPass" type="password" placeholder="Password"><button class="btn gold" id="addAdmin">Create admin</button></div>
+  </div>
+  <div class="card">
+    <h3>Players</h3>
+    <table><thead><tr><th>Name</th><th>Coins</th><th>Actions</th></tr></thead><tbody id="users"></tbody></table>
+  </div>
+</section>
+</main>
+
+<footer>Fan-made site. Not affiliated with SaltyBet or Twitch.</footer>
+
+<dialog id="authBox">
+  <form id="authForm" method="dialog">
+    <h2>Enter the arena</h2>
+    <label>Username<input name="username" required minlength="3" maxlength="16" autocomplete="username"></label>
+    <label>Password<input name="password" type="password" required minlength="6" autocomplete="current-password"></label>
+    <p class="muted">New players get 100 coins and one lucky spin for up to 400.</p>
+    <div class="row"><button class="btn gold" value="login">Log in</button><button class="btn blue" value="register">Create account</button><button class="btn ghost" value="close" formnovalidate>Close</button></div>
+    <p class="note" id="authNote"></p>
+  </form>
+</dialog>
+<div id="toast" role="status"></div>
+<script src="/app.js"></script>
+<script src="/games.js"></script>
+<script src="/extras.js"></script>
+<script src="/juice.js"></script>
+</body>
+</html>
